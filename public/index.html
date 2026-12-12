@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avelon AI</title>
+  <meta name="description" content="Avelon AI — O'zbek tilidagi aqlli sun'iy intellekt yordamchisi. Savollarga javob, rasm tahlili, ovozli muloqot va shaxsiy xotira." />
+<meta name="keywords" content="Avelon AI, Avelon, sun'iy intellekt, o'zbekcha AI" />
+<meta property="og:title" content="Avelon AI — Aqlli sun'iy intellekt" />
+<meta property="og:description" content="O'zbek tilidagi tezkor va aqlli sun'iy intellekt yordamchisi." />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(128,134,139,0.3); border-radius: 9999px; }
+    @keyframes pulseDot { 0%,80%,100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
+    .typing-dot { animation: pulseDot 1.4s infinite ease-in-out both; }
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+    .prose-avelon p { margin-bottom: 0.7rem; line-height: 1.7; }
+    .prose-avelon p:last-child { margin-bottom: 0; }
+    .prose-avelon ul, .prose-avelon ol { margin: 0.5rem 0 0.8rem 1.35rem; }
+    .prose-avelon ul { list-style-type: disc; }
+    .prose-avelon ol { list-style-type: decimal; }
+    .prose-avelon code.inline-code { padding: 0.15rem 0.4rem; border-radius: 0.375rem; font-size: 0.875em; font-family: monospace; }
+    .dark .prose-avelon code.inline-code { background: #282a2c; color: #a8c7fa; }
+    html:not(.dark) .prose-avelon code.inline-code { background: #f0f4f9; color: #0b57d0; }
+    .code-block-wrap { margin: 0.8rem 0; border-radius: 0.85rem; overflow: hidden; border: 1px solid rgba(128,134,139,0.25); }
+    .code-block-header { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0.9rem; font-size: 0.75rem; }
+    .code-block-wrap pre { margin: 0; padding: 0.9rem 1rem; overflow-x: auto; font-size: 0.84rem; line-height: 1.55; }
+  </style>
+</head>
+<body class="bg-white text-[#1f1f1f] dark:bg-[#131314] dark:text-[#e3e3e3] h-screen overflow-hidden flex transition-colors duration-200">
+
+  <div id="authScreen" class="fixed inset-0 z-50 bg-white dark:bg-[#131314] flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-[#f0f4f9] dark:bg-[#1e1f20] rounded-3xl p-6 sm:p-8 shadow-xl border border-black/5 dark:border-white/10 space-y-5">
+      <div class="text-center space-y-2">
+        <div class="w-12 h-12 mx-auto rounded-full bg-white dark:bg-[#282a2c] flex items-center justify-center shadow-sm">
+          <svg class="w-7 h-7 text-[#1a73e8] dark:text-[#a8c7fa]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C12.3 7.4 16.6 11.7 22 12C16.6 12.3 12.3 16.6 12 22C11.7 16.6 7.4 12.3 2 12C7.4 11.7 11.7 7.4 12 2Z"/></svg>
+        </div>
+        <h2 class="text-2xl font-semibold">Avelon AI ga xush kelibsiz</h2>
+        <p class="text-xs sm:text-sm text-[#444746] dark:text-[#c4c7c5]">Davom etish uchun ma'lumotlaringizni kiriting</p>
+      </div>
+      <form id="registerForm" class="space-y-3" novalidate>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="regFirstName" class="block text-xs font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Ism</label>
+            <input id="regFirstName" type="text" placeholder="Ismingiz" class="w-full rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#131314] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#1a73e8]" />
+            <p id="errFirstName" class="text-[11px] text-rose-500 mt-1 hidden"></p>
+          </div>
+          <div>
+            <label for="regLastName" class="block text-xs font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Familiya</label>
+            <input id="regLastName" type="text" placeholder="Familiyangiz" class="w-full rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#131314] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#1a73e8]" />
+            <p id="errLastName" class="text-[11px] text-rose-500 mt-1 hidden"></p>
+          </div>
+        </div>
+        <div>
+          <label for="regPhone" class="block text-xs font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Telefon raqam</label>
+          <input id="regPhone" type="tel" placeholder="+998 90 123 45 67" class="w-full rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#131314] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#1a73e8]" />
+          <p id="errPhone" class="text-[11px] text-rose-500 mt-1 hidden"></p>
+        </div>
+        <div>
+          <label for="regEmail" class="block text-xs font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Gmail <span class="opacity-60">(ixtiyoriy)</span></label>
+          <input id="regEmail" type="email" placeholder="example@gmail.com" class="w-full rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#131314] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#1a73e8]" />
+          <p id="errEmail" class="text-[11px] text-rose-500 mt-1 hidden"></p>
+        </div>
+        <button id="regSubmitBtn" type="submit" class="hidden w-full py-3 rounded-full bg-[#1a73e8] hover:bg-[#1557b0] dark:bg-[#a8c7fa] dark:hover:bg-[#8ab4f8] dark:text-[#062e6f] text-white font-medium text-sm transition">
+          Ro'yxatdan o'tish va kirish
+        </button>
+      </form>
+      <div class="pt-2 border-t border-black/10 dark:border-white/10">
+        <button id="guestTrialBtn" type="button" class="w-full py-2.5 rounded-full bg-white hover:bg-black/5 dark:bg-[#282a2c] dark:hover:bg-[#333537] text-sm font-medium transition border border-black/10 dark:border-white/10">
+          Vaqtincha ishlatish (24 soat, akkauntsiz)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-black/50 z-30 hidden md:hidden"></div>
+
+  <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-72 bg-[#f0f4f9] dark:bg-[#1e1f20] flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-200">
+    <div class="p-4 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-full bg-white dark:bg-[#282a2c] flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5 text-[#1a73e8] dark:text-[#a8c7fa]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C12.3 7.4 16.6 11.7 22 12C16.6 12.3 12.3 16.6 12 22C11.7 16.6 7.4 12.3 2 12C7.4 11.7 11.7 7.4 12 2Z"/></svg>
+        </div>
+        <div>
+          <div class="font-semibold text-base leading-none">Avelon AI</div>
+          <div class="text-[11px] text-[#444746] dark:text-[#c4c7c5] mt-1 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span><span>Onlayn</span>
+          </div>
+        </div>
+      </div>
+      <button id="closeSidebarBtn" type="button" class="md:hidden p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+
+    <div class="px-3 pb-3">
+      <button id="newChatBtn" type="button" class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#dde3ea] hover:bg-[#d3dbe4] dark:bg-[#282a2c] dark:hover:bg-[#333537] font-medium text-sm transition">
+        <i data-lucide="plus" class="w-4 h-4"></i><span>Yangi suhbat</span>
+      </button>
+    </div>
+
+    <div class="px-4 pb-1.5 text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5]">Suhbatlar tarixi</div>
+    <div id="historyList" class="flex-1 overflow-y-auto custom-scrollbar px-2 space-y-0.5"></div>
+
+    <div class="p-3 border-t border-black/5 dark:border-white/5 space-y-1">
+      <div id="userProfileBox" class="hidden items-center justify-between px-3 py-2 rounded-full bg-black/5 dark:bg-white/5 mb-1">
+        <div class="min-w-0">
+          <div id="userDisplayName" class="text-xs font-semibold truncate"></div>
+          <div id="userDisplayEmail" class="text-[10px] text-[#444746] dark:text-[#c4c7c5] truncate"></div>
+        </div>
+        <button id="logoutBtn" type="button" title="Chiqish" class="p-1.5 rounded-full hover:text-rose-500 transition"><i data-lucide="log-out" class="w-3.5 h-3.5"></i></button>
+      </div>
+      <button id="themeToggleBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-full text-sm hover:bg-black/5 dark:hover:bg-white/5 transition">
+        <i data-lucide="sun" class="w-4 h-4 text-[#444746] dark:text-[#c4c7c5]"></i>
+        <span id="themeText" class="flex-1 text-left">Yorug' rejim</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="flex-1 flex flex-col min-w-0 h-full bg-white dark:bg-[#131314]">
+    <header class="h-14 flex items-center justify-between px-4 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="openSidebarBtn" type="button" class="md:hidden p-2 -ml-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10"><i data-lucide="menu" class="w-5 h-5"></i></button>
+        <h1 id="chatTitleHeader" class="font-medium text-base truncate">Avelon AI</h1>
+      </div>
+    </header>
+
+    <div id="messagesContainer" class="flex-1 overflow-y-auto custom-scrollbar px-4 py-6">
+      <div id="messagesInner" class="max-w-3xl mx-auto space-y-6">
+        <div id="welcomeScreen" class="py-12 sm:py-20 space-y-3">
+          <div class="inline-flex items-center gap-2 text-sm font-medium text-[#1a73e8] dark:text-[#a8c7fa]">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C12.3 7.4 16.6 11.7 22 12C16.6 12.3 12.3 16.6 12 22C11.7 16.6 7.4 12.3 2 12C7.4 11.7 11.7 7.4 12 2Z"/></svg>
+            <span>Avelon AI</span>
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight">Salom! Qanday yordam bera olaman?</h2>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-3 sm:p-4 shrink-0">
+      <form id="chatForm" class="max-w-3xl mx-auto space-y-2">
+        <div id="imagePreviewWrap" class="hidden items-center gap-2 px-2">
+          <div class="relative inline-block">
+            <img id="imagePreview" src="" alt="Tanlangan rasm" class="h-16 w-16 object-cover rounded-xl border border-black/15 dark:border-white/15" />
+            <button id="removeImgBtn" type="button" class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-[#1f1f1f] text-white text-xs flex items-center justify-center">×</button>
+          </div>
+        </div>
+        <div class="flex items-end gap-1.5 bg-[#f0f4f9] dark:bg-[#1e1f20] rounded-[28px] px-3 sm:px-4 py-2 border border-transparent focus-within:border-black/15 dark:focus-within:border-white/15">
+          <input id="fileInput" type="file" accept="image/*" class="hidden" />
+          <button id="attachBtn" type="button" title="Rasm yuklash" class="w-9 h-9 rounded-full flex items-center justify-center text-[#444746] dark:text-[#c4c7c5] hover:bg-black/5 dark:hover:bg-white/10 shrink-0">
+            <i data-lucide="image-plus" class="w-4 h-4"></i>
+          </button>
+          <textarea id="promptInput" rows="1" placeholder="Avelon AI dan so'rang..." class="flex-1 bg-transparent resize-none border-0 focus:outline-none text-sm sm:text-base px-1 py-1.5 max-h-40 custom-scrollbar"></textarea>
+          <button id="micBtn" type="button" title="Ovozli yozish" class="w-9 h-9 rounded-full flex items-center justify-center text-[#444746] dark:text-[#c4c7c5] hover:bg-black/5 dark:hover:bg-white/10 shrink-0">
+            <i data-lucide="mic" class="w-4 h-4"></i>
+          </button>
+          <button id="sendBtn" type="submit" disabled class="w-9 h-9 rounded-full bg-[#1a73e8] hover:bg-[#1557b0] dark:bg-[#a8c7fa] dark:hover:bg-[#8ab4f8] dark:text-[#062e6f] text-white disabled:opacity-35 transition shrink-0 flex items-center justify-center">
+            <i data-lucide="arrow-up" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <div id="renameModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60">
+    <div class="bg-white dark:bg-[#1e1f20] rounded-3xl w-full max-w-sm shadow-2xl p-5 space-y-4">
+      <div class="font-semibold text-sm">Mavzu nomini tahrirlash</div>
+      <form id="renameForm" class="space-y-4">
+        <input id="renameInput" type="text" class="w-full rounded-xl border border-black/15 dark:border-white/15 bg-[#f0f4f9] dark:bg-[#131314] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#1a73e8]" />
+        <div class="flex justify-end gap-2">
+          <button id="cancelRenameBtn" type="button" class="px-4 py-2 rounded-full text-sm hover:bg-black/5 dark:hover:bg-white/10">Bekor qilish</button>
+          <button type="submit" class="px-5 py-2 rounded-full bg-[#1a73e8] dark:bg-[#a8c7fa] dark:text-[#062e6f] text-white text-sm font-medium">Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#1f1f1f] dark:bg-[#e3e3e3] text-white dark:text-[#1f1f1f] text-xs font-medium opacity-0 pointer-events-none transition-opacity"></div>
+
+  <script>
+    const K = { CHATS: 'avelon_chats', THEME: 'avelon_theme', USER: 'avelon_user' };
+    const state = { chats: [], activeChatId: null, isGenerating: false, openMenuChatId: null, renameChatId: null, user: null, pendingImage: null };
+    const getLS = (k, f) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch { return f; } };
+    const setLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+    const $ = id => document.getElementById(id);
+
+    function showToast(m) {
+      $('toast').textContent = m;
+      $('toast').classList.remove('opacity-0');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => $('toast').classList.add('opacity-0'), 2200);
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
+    }
+
+    function renderMd(text) {
+      const blocks = [];
+      let p = text.replace(/```(\w*)\n([\s\S]*?)```/g, (_, l, c) => {
+        const i = blocks.length;
+        blocks.push(`<div class="code-block-wrap bg-[#1e1f20] text-[#e3e3e3]"><div class="code-block-header bg-[#282a2c] text-[#c4c7c5]"><span>${escapeHtml(l||'kod')}</span><button type="button" class="copy-code text-xs text-[#a8c7fa]" data-i="${i}">Nusxalash</button></div><pre><code>${escapeHtml(c.trimEnd())}</code></pre></div>`);
+        return `@@B${i}@@`;
+      });
+      p = escapeHtml(p).replace(/`([^`]+)`/g,'<code class="inline-code">$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+      let html = p.split('\n').map(l => l.trim().startsWith('@@B') ? l.trim() : (l.trim() ? `<p>${l.trim()}</p>` : '')).join('');
+      blocks.forEach((b, i) => { html = html.replace(`@@B${i}@@`, b); });
+      return { html, raw: text.match(/```(\w*)\n([\s\S]*?)```/g) || [] };
+    }
+
+    const touched = { first: false, last: false, phone: false, email: false };
+    function validateForm(showAll = false) {
+      const fn = $('regFirstName').value.trim();
+      const ln = $('regLastName').value.trim();
+      const ph = $('regPhone').value.trim();
+      const em = $('regEmail').value.trim();
+
+      const okFn = fn.length >= 2 && !/\d/.test(fn);
+      const okLn = ln.length >= 2 && !/\d/.test(ln);
+      const okPh = ph.replace(/\D/g, '').length >= 9;
+      const okEm = !em || /^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test(em);
+
+      const setErr = (errId, ok, msg, isTouched) => {
+        const el = $(errId);
+        if (!ok && (isTouched || showAll)) { el.textContent = msg; el.classList.remove('hidden'); }
+        else { el.classList.add('hidden'); }
+      };
+
+      setErr('errFirstName', okFn, "Ism kamida 2 ta harf bo'lsin (raqamsiz)", touched.first);
+      setErr('errLastName', okLn, "Familiya kamida 2 ta harf bo'lsin (raqamsiz)", touched.last);
+      setErr('errPhone', okPh, "Telefon raqam noto'g'ri (kamida 9 ta raqam)", touched.phone);
+      setErr('errEmail', okEm, "Gmail noto'g'ri! Masalan: ism@gmail.com", touched.email);
+
+      const allValid = okFn && okLn && okPh && okEm;
+      $('regSubmitBtn').classList.toggle('hidden', !allValid);
+      return allValid;
+    }
+
+    ['regFirstName', 'regLastName', 'regPhone', 'regEmail'].forEach((id, idx) => {
+      const keys = ['first', 'last', 'phone', 'email'];
+      $(id).addEventListener('input', () => { touched[keys[idx]] = true; validateForm(); });
+    });
+
+    function isUserValid() {
+      if (!state.user) return false;
+      if (state.user.isGuest && Date.now() > state.user.expiresAt) {
+        state.user = null; setLS(K.USER, null); return false;
+      }
+      return true;
+    }
+
+    function updateAuthUI() {
+      if (isUserValid()) {
+        $('authScreen').classList.add('hidden');
+        $('userProfileBox').classList.remove('hidden'); $('userProfileBox').classList.add('flex');
+        if (state.user.isGuest) {
+          const m = Math.max(0, Math.floor((state.user.expiresAt - Date.now()) / 60000));
+          $('userDisplayName').textContent = 'Vaqtincha mehmon';
+          $('userDisplayEmail').textContent = `${Math.floor(m/60)}s ${m%60}d qoldi`;
+        } else {
+          $('userDisplayName').textContent = `${state.user.firstName} ${state.user.lastName}`;
+          $('userDisplayEmail').textContent = state.user.email || state.user.phone;
+        }
+      } else {
+        $('authScreen').classList.remove('hidden');
+        $('userProfileBox').classList.add('hidden'); $('userProfileBox').classList.remove('flex');
+        validateForm(false);
+      }
+    }
+
+    function renderHistory() {
+      const list = $('historyList'); list.innerHTML = '';
+      if (!state.chats.length) { list.innerHTML = '<div class="text-xs opacity-60 px-3 py-4 text-center">Suhbatlar yo‘q</div>'; return; }
+      state.chats.forEach(c => {
+        const active = c.id === state.activeChatId, open = state.openMenuChatId === c.id;
+        const wrap = document.createElement('div'); wrap.className = 'relative';
+        const row = document.createElement('div');
+        row.className = `group flex items-center gap-1.5 px-3.5 py-2 rounded-full cursor-pointer text-sm ${active ? 'bg-[#d3e3fd] dark:bg-[#004a77] font-medium' : 'hover:bg-black/5 dark:hover:bg-white/5'}`;
+        row.innerHTML = `<span class="flex-1 truncate">${escapeHtml(c.title)}</span>`;
+        const mb = document.createElement('button'); mb.type = 'button';
+        mb.className = 'p-1 rounded-full hover:bg-black/10 dark:hover:bg-white/10';
+        mb.innerHTML = '<i data-lucide="more-vertical" class="w-4 h-4"></i>';
+        mb.onclick = e => { e.stopPropagation(); state.openMenuChatId = open ? null : c.id; renderHistory(); };
+        row.appendChild(mb);
+        row.onclick = () => { state.openMenuChatId = null; state.activeChatId = c.id; renderHistory(); renderMessages(); };
+        wrap.appendChild(row);
+        if (open) {
+          const dd = document.createElement('div');
+          dd.className = 'absolute right-2 top-10 z-50 w-44 py-1.5 rounded-2xl bg-white dark:bg-[#282a2c] border border-black/10 dark:border-white/10 shadow-xl';
+          dd.innerHTML = `<button type="button" class="ren w-full flex items-center gap-2 px-3.5 py-2 text-xs hover:bg-black/5 dark:hover:bg-white/5"><i data-lucide="pencil" class="w-3.5 h-3.5"></i><span>Nomini tahrirlash</span></button><button type="button" class="del w-full flex items-center gap-2 px-3.5 py-2 text-xs text-rose-500 hover:bg-rose-500/10"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>O'chirish</span></button>`;
+          dd.querySelector('.ren').onclick = e => {
+            e.stopPropagation(); state.openMenuChatId = null; state.renameChatId = c.id;
+            $('renameInput').value = c.title; $('renameModal').classList.remove('hidden'); $('renameModal').classList.add('flex');
+            setTimeout(() => $('renameInput').focus(), 50); renderHistory();
+          };
+          dd.querySelector('.del').onclick = e => {
+            e.stopPropagation(); state.openMenuChatId = null;
+            state.chats = state.chats.filter(x => x.id !== c.id);
+            if (state.activeChatId === c.id) state.activeChatId = state.chats[0]?.id || null;
+            setLS(K.CHATS, state.chats); renderHistory(); renderMessages();
+          };
+          wrap.appendChild(dd);
+        }
+        list.appendChild(wrap);
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) { showToast("Ovozda o'qish qo'llab-quvvatlanmaydi"); return; }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text.replace(/[*`#]/g, ''));
+      u.lang = 'uz-UZ';
+      window.speechSynthesis.speak(u);
+    }
+
+    async function regenerateAt(chat, msgIdx) {
+      if (state.isGenerating) return;
+      chat.messages = chat.messages.slice(0, msgIdx);
+      state.isGenerating = true; renderMessages();
+      let reply = '';
+      try {
+        const r = await fetch('/api/chat', {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ messages: chat.messages, user: state.user, needTitle: false })
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Xatolik');
+        reply = d.text;
+      } catch (e) { reply = `**Xatolik:** ${e.message}`; }
+      state.isGenerating = false;
+      chat.messages.push({ role: 'assistant', text: reply });
+      setLS(K.CHATS, state.chats); renderMessages();
+    }
+
+    function renderMessages() {
+      const chat = state.chats.find(c => c.id === state.activeChatId);
+      $('chatTitleHeader').textContent = chat ? chat.title : 'Avelon AI';
+      Array.from($('messagesInner').children).forEach(el => { if (el.id !== 'welcomeScreen') el.remove(); });
+      if (!chat || !chat.messages.length) { $('welcomeScreen').classList.remove('hidden'); return; }
+      $('welcomeScreen').classList.add('hidden');
+      chat.messages.forEach((m, idx) => {
+        const w = document.createElement('div');
+        if (m.role === 'user') {
+          w.className = 'flex justify-end';
+          const imgHtml = m.image ? `<img src="data:${m.image.mimeType};base64,${m.image.data}" class="max-h-48 rounded-xl mb-2" alt="Yuklangan rasm"/>` : '';
+          w.innerHTML = `<div class="max-w-[85%] px-4 py-3 rounded-3xl rounded-br-md bg-[#f0f4f9] dark:bg-[#282a2c] text-sm sm:text-base whitespace-pre-wrap">${imgHtml}${escapeHtml(m.text || '')}</div>`;
+        } else {
+          w.className = 'flex items-start gap-3.5';
+          const parsed = renderMd(m.text);
+          w.innerHTML = `<div class="w-7 h-7 flex items-center justify-center shrink-0 mt-1"><svg class="w-5 h-5 text-[#1a73e8] dark:text-[#a8c7fa]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C12.3 7.4 16.6 11.7 22 12C16.6 12.3 12.3 16.6 12 22C11.7 16.6 7.4 12.3 2 12C7.4 11.7 11.7 7.4 12 2Z"/></svg></div><div class="flex-1 min-w-0 space-y-2"><div class="prose-avelon text-sm sm:text-base pt-0.5">${parsed.html}</div><div class="flex items-center gap-2"><button type="button" class="cp text-[11px] text-[#444746] dark:text-[#c4c7c5] hover:text-white flex items-center gap-1 px-2 py-1 rounded-full hover:bg-black/5 dark:hover:bg-white/5"><i data-lucide="copy" class="w-3 h-3"></i><span>Nusxalash</span></button><button type="button" class="sp text-[11px] text-[#444746] dark:text-[#c4c7c5] hover:text-white flex items-center gap-1 px-2 py-1 rounded-full hover:bg-black/5 dark:hover:bg-white/5"><i data-lucide="volume-2" class="w-3 h-3"></i><span>Tinglash</span></button><button type="button" class="rg text-[11px] text-[#444746] dark:text-[#c4c7c5] hover:text-white flex items-center gap-1 px-2 py-1 rounded-full hover:bg-black/5 dark:hover:bg-white/5"><i data-lucide="rotate-cw" class="w-3 h-3"></i><span>Qayta javob berish</span></button></div></div>`;
+          w.querySelector('.cp').onclick = () => { navigator.clipboard?.writeText(m.text); showToast('Nusxalandi!'); };
+          w.querySelector('.sp').onclick = () => speakText(m.text);
+          w.querySelector('.rg').onclick = () => regenerateAt(chat, idx);
+          w.querySelectorAll('.copy-code').forEach(b => b.onclick = () => {
+            const raw = parsed.raw[Number(b.dataset.i)] || '';
+            navigator.clipboard?.writeText(raw.replace(/^```\w*\n/, '').replace(/```$/, ''));
+            showToast('Nusxalandi!');
+          });
+        }
+        $('messagesInner').appendChild(w);
+      });
+      if (state.isGenerating) {
+        const l = document.createElement('div'); l.className = 'flex items-center gap-1.5 pl-10';
+        l.innerHTML = '<span class="w-2 h-2 rounded-full bg-[#1a73e8] typing-dot"></span><span class="w-2 h-2 rounded-full bg-[#1a73e8] typing-dot"></span><span class="w-2 h-2 rounded-full bg-[#1a73e8] typing-dot"></span>';
+        $('messagesInner').appendChild(l);
+      }
+      if (window.lucide) lucide.createIcons();
+      $('messagesContainer').scrollTop = $('messagesContainer').scrollHeight;
+    }
+
+    function updateSendState() {
+      $('sendBtn').disabled = (!$('promptInput').value.trim() && !state.pendingImage) || state.isGenerating;
+    }
+
+    async function send(text) {
+      if (!isUserValid()) { updateAuthUI(); return; }
+      const t = text.trim(); if ((!t && !state.pendingImage) || state.isGenerating) return;
+      let chat = state.chats.find(c => c.id === state.activeChatId);
+      const isFirstMessage = !chat || chat.messages.length === 0;
+      if (!chat) { chat = { id: 'c_' + Date.now(), title: 'Yangi suhbat', messages: [] }; state.chats.unshift(chat); state.activeChatId = chat.id; }
+      chat.messages.push({ role: 'user', text: t, image: state.pendingImage });
+      $('promptInput').value = ''; state.pendingImage = null;
+      $('imagePreviewWrap').classList.add('hidden'); $('imagePreviewWrap').classList.remove('flex');
+      state.isGenerating = true; updateSendState();
+      setLS(K.CHATS, state.chats); renderHistory(); renderMessages();
+      let reply = '';
+      try {
+        const r = await fetch('/api/chat', {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ messages: chat.messages, user: state.user, needTitle: isFirstMessage })
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Xatolik');
+        reply = d.text;
+        if (d.title) chat.title = d.title;
+        else if (isFirstMessage) chat.title = (t || 'Rasm tahlili').slice(0, 35);
+      } catch (e) { reply = `**Xatolik:** ${e.message}`; }
+      state.isGenerating = false; updateSendState();
+      chat.messages.push({ role: 'assistant', text: reply });
+      setLS(K.CHATS, state.chats); renderHistory(); renderMessages();
+    }
+
+    $('attachBtn').onclick = () => $('fileInput').click();
+    $('fileInput').onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = String(reader.result);
+        const [meta, data] = res.split(',');
+        const mimeType = (meta.match(/data:(.*?);/) || [])[1] || 'image/png';
+        state.pendingImage = { mimeType, data };
+        $('imagePreview').src = res;
+        $('imagePreviewWrap').classList.remove('hidden'); $('imagePreviewWrap').classList.add('flex');
+        updateSendState();
+      };
+      reader.readAsDataURL(f);
+      e.target.value = '';
+    };
+    $('removeImgBtn').onclick = () => {
+      state.pendingImage = null;
+      $('imagePreviewWrap').classList.add('hidden'); $('imagePreviewWrap').classList.remove('flex');
+      updateSendState();
+    };
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let rec = null, listening = false;
+    $('micBtn').onclick = () => {
+      if (!SpeechRec) { showToast("Bu brauzer ovozli yozishni qo'llab-quvvatlamaydi"); return; }
+      if (listening && rec) { rec.stop(); return; }
+      rec = new SpeechRec();
+      rec.lang = 'uz-UZ';
+      rec.onstart = () => { listening = true; $('micBtn').classList.add('text-rose-500', 'animate-pulse'); showToast('Gapiring...'); };
+      rec.onresult = ev => { $('promptInput').value += (ev.results[0][0].transcript + ' '); updateSendState(); };
+      rec.onend = () => { listening = false; $('micBtn').classList.remove('text-rose-500', 'animate-pulse'); };
+      rec.start();
+    };
+
+    $('registerForm').onsubmit = e => {
+      e.preventDefault();
+      if (!validateForm(true)) return;
+      const firstName = $('regFirstName').value.trim(), lastName = $('regLastName').value.trim(), phone = $('regPhone').value.trim(), email = $('regEmail').value.trim();
+      fetch('/api/register', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ firstName, lastName, phone, email }) }).catch(()=>{});
+      state.user = { firstName, lastName, phone, email, isGuest: false }; setLS(K.USER, state.user); updateAuthUI();
+    };
+
+    $('guestTrialBtn').onclick = () => { state.user = { isGuest: true, expiresAt: Date.now() + 86400000 }; setLS(K.USER, state.user); updateAuthUI(); };
+    $('logoutBtn').onclick = () => { state.user = null; setLS(K.USER, null); updateAuthUI(); };
+    $('newChatBtn').onclick = () => { const c = { id: 'c_'+Date.now(), title: 'Yangi suhbat', messages: [] }; state.chats.unshift(c); state.activeChatId = c.id; setLS(K.CHATS, state.chats); renderHistory(); renderMessages(); };
+    $('promptInput').oninput = updateSendState;
+    $('promptInput').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send($('promptInput').value); } };
+    $('chatForm').onsubmit = e => { e.preventDefault(); send($('promptInput').value); };
+    $('cancelRenameBtn').onclick = () => { $('renameModal').classList.add('hidden'); $('renameModal').classList.remove('flex'); };
+    $('renameForm').onsubmit = e => { e.preventDefault(); const c = state.chats.find(x => x.id === state.renameChatId); if (c && $('renameInput').value.trim()) { c.title = $('renameInput').value.trim(); setLS(K.CHATS, state.chats); renderHistory(); renderMessages(); } $('renameModal').classList.add('hidden'); $('renameModal').classList.remove('flex'); };
+    $('themeToggleBtn').onclick = () => { const d = document.documentElement.classList.toggle('dark'); $('themeText').textContent = d ? "Yorug' rejim" : "Tungi rejim"; setLS(K.THEME, d ? 'dark' : 'light'); };
+    $('openSidebarBtn').onclick = () => { $('sidebar').classList.remove('-translate-x-full'); $('sidebarBackdrop').classList.remove('hidden'); };
+    $('closeSidebarBtn').onclick = $('sidebarBackdrop').onclick = () => { $('sidebar').classList.add('-translate-x-full'); $('sidebarBackdrop').classList.add('hidden'); };
+    document.onclick = () => { if (state.openMenuChatId) { state.openMenuChatId = null; renderHistory(); } };
+
+    state.chats = getLS(K.CHATS, []); state.activeChatId = state.chats[0]?.id || null;
+    state.user = getLS(K.USER, null);
+    if (getLS(K.THEME, 'dark') === 'light') document.documentElement.classList.remove('dark');
+    $('themeText').textContent = document.documentElement.classList.contains('dark') ? "Yorug' rejim" : "Tungi rejim";
+    updateAuthUI(); renderHistory(); renderMessages();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
