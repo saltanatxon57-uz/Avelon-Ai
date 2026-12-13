@@ -149,8 +149,15 @@ app.post('/api/chat', async (req, res) => {
     ? `\n\nSARLAVHA QOIDASI: Bu suhbatning birinchi xabari. Javobingning eng oxiriga alohida qatorda [SARLAVHA: 2-4 so'zli qisqa mavzu nomi] tegini qo'sh.`
     : '';
 
+  const nowUz = new Date().toLocaleString('uz-UZ', {
+    timeZone: 'Asia/Tashkent',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', weekday: 'long'
+  });
+
   const systemText =
     "Sen Avelon AI — aqlli, samimiy va bilimli sun'iy intellekt yordamchisisisan. Har qanday savolga aniq, tushunarli va o'zbek tilida javob berasan. " +
+    `Hozirgi aniq sana va O'zbekiston vaqti: ${nowUz}. Yangiliklar, sport natijalari, ob-havo, kurslar yoki yaqinda bo'lgan voqealar so'ralsa, Google Qidiruvdan foydalanib eng yangi aniq ma'lumotni topib javob ber. ` +
     `Seni yaratgan muallif: ${CREATOR_NAME} (faqat kim yaratgani so'ralsa ayt). ` +
     "MUHIM: Agar foydalanuvchi bilan oldin gaplashgan bo'lsang (yoki bu yangi suhbat bo'lsa), har safar o'zingni qaytadan tanishtirib o'tirma — qisqa salomlashib to'g'ridan-to'g'ri savolga javob ber. " +
     userInfo +
@@ -180,6 +187,7 @@ app.post('/api/chat', async (req, res) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents,
+          tools: [{ google_search: {} }],
           systemInstruction: { parts: [{ text: systemText }] }
         })
       });
@@ -193,7 +201,8 @@ app.post('/api/chat', async (req, res) => {
         return res.status(apiRes.status).json({ error: lastErr });
       }
 
-      let text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const rawParts = data?.candidates?.[0]?.content?.parts || [];
+      let text = rawParts.map(p => p.text || '').join('');
       let title = null;
 
       const titleMatch = text.match(/\[SARLAVHA:\s*([^\]]+)\]/);
